@@ -227,8 +227,9 @@ public final class DialogScreens {
         return DialogBase.builder(text(title, WHITE))
                 .canCloseWithEscape(true)
                 .pause(false)
-                // Every button opens the next screen itself, so keep the dialog up until it arrives (no flicker).
-                .afterAction(DialogBase.DialogAfterAction.WAIT_FOR_RESPONSE)
+                // Keep the current screen up after a click: every button opens the next screen itself,
+                // so it is swapped in directly, with no "waiting for server" screen in between.
+                .afterAction(DialogBase.DialogAfterAction.NONE)
                 .body(body)
                 .build();
     }

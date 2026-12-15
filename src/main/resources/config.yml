@@ -1,0 +1,42 @@
+# LumenUI v0.1 config
+
+panel:
+  # Distance from the player's eyes to the menu, in blocks.
+  distance: 3.0
+  # Size of one layout pixel in blocks. The panel is 760 x 540 layout pixels (3.04 x 2.16 blocks at 0.004).
+  scale: 0.004
+  # How far below eye level the panel centre sits, in blocks.
+  drop: 0.15
+  # The menu closes if the player moves further than this from where it was opened.
+  max-distance: 4.0
+  # Default panel style for new players: DARK, GLASS or VANILLA
+  default-style: DARK
+
+sounds:
+  click: UI_BUTTON_CLICK
+  hover: BLOCK_NOTE_BLOCK_HAT
+
+economy:
+  # Used when Vault is not installed: LumenUI keeps its own coin balance per player.
+  currency-symbol: "◆"
+  starting-coins: 1000
+
+leaderboard:
+  # Any Bukkit statistic without a sub-type, e.g. PLAYER_KILLS, DEATHS, MOB_KILLS, JUMP
+  statistic: PLAYER_KILLS
+  label: kills
+  refresh-minutes: 5
+
+bedrock:
+  # Bedrock players (Floodgate) get a normal chest menu with the same screens.
+  # Set to HOLO to try the floating menu on Bedrock through Geyser instead.
+  mode: CHEST
+
+# Tuning values for how display entities are measured. Only touch these if
+# backgrounds or text look shifted or the wrong size in game.
+advanced:
+  bg-unit-x: 0.125
+  bg-unit-y: 0.25
+  item-unit: 1.0
+  text-unit: 0.25
+  layer-gap: 0.006

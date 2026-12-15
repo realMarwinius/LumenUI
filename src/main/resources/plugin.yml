@@ -1,0 +1,21 @@
+name: LumenUI
+version: '${version}'
+main: de.marwinius.lumenui.LumenUI
+api-version: '1.21'
+author: Marwinius
+description: Floating in-world menus made from display entities. No resource pack needed.
+softdepend: [Vault, floodgate]
+
+commands:
+  lumenui:
+    description: Open or manage LumenUI menus
+    usage: /<command> [open|chest|close|reload]
+    aliases: [menu, lui]
+
+permissions:
+  lumenui.use:
+    description: Open LumenUI menus
+    default: true
+  lumenui.admin:
+    description: Reload LumenUI
+    default: op

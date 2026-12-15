@@ -1,0 +1,32 @@
+# Quests track Bukkit statistics. Progress counts from the moment a player first sees the quest.
+# statistic: any Bukkit Statistic. target: a material (MINE_BLOCK, CRAFT_ITEM, ...) or entity (KILL_ENTITY).
+quests:
+  mine_stone:
+    name: Mine 500 stone
+    statistic: MINE_BLOCK
+    target: STONE
+    goal: 500
+    reward: { coins: 150, text: "150 coins" }
+  kill_players:
+    name: Win 3 fights
+    statistic: PLAYER_KILLS
+    goal: 3
+    reward: { coins: 300, text: "300 coins" }
+  walk:
+    name: Walk 10 km
+    statistic: WALK_ONE_CM
+    goal: 1000000
+    # Shown as "6.4 / 10 km"
+    display-divisor: 100000
+    unit: km
+    reward: { coins: 80, text: "80 coins" }
+  zombies:
+    name: Kill 25 zombies
+    statistic: KILL_ENTITY
+    target: ZOMBIE
+    goal: 25
+    reward:
+      coins: 100
+      text: "100 coins + 1 diamond"
+      commands:
+        - "give %player% diamond 1"

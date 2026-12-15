@@ -2,6 +2,7 @@ package de.marwinius.lumenui.holo;
 
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 /**
@@ -14,7 +15,7 @@ public final class Frame {
     public static final int HEIGHT = 540;
 
     private final World world;
-    private final Vector center;
+    private Vector center;
     private final Vector right;
     private final Vector up = new Vector(0, 1, 0);
     private final Vector toward; // from the panel towards the player
@@ -42,6 +43,24 @@ public final class Frame {
         float displayYaw = yaw + 180f;
         if (displayYaw > 180f) displayYaw -= 360f;
         return new Frame(eye.getWorld(), center, right, forward.multiply(-1), scale, layerGap, displayYaw);
+    }
+
+    /** Moves the whole panel, e.g. to follow the player when they walk. */
+    public void shift(Vector delta) {
+        center = center.clone().add(delta);
+    }
+
+    /**
+     * How far in front of the eye the panel can go without ending up inside a wall.
+     * Returns the wanted distance, or less if a block is in the way (never below {@code min}).
+     */
+    public static double freeDistance(Location eye, double wanted, double min) {
+        double rad = Math.toRadians(eye.getYaw());
+        Vector forward = new Vector(-Math.sin(rad), 0, Math.cos(rad));
+        RayTraceResult hit = eye.getWorld().rayTraceBlocks(eye, forward, wanted + 0.4);
+        if (hit == null || hit.getHitPosition() == null) return wanted;
+        double free = hit.getHitPosition().distance(eye.toVector()) - 0.4;
+        return Math.max(min, Math.min(wanted, free));
     }
 
     public World world() {

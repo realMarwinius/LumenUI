@@ -1,21 +1,29 @@
 # LumenUI
 
-Floating, clickable menus in the world, built from display entities. No resource pack, no client mod.
+In-game menus that open as a real GUI screen (Minecraft dialogs), with a mouse cursor and the world blurred behind them. No client mod needed.
 
-**Status: v0.1, rough first version.** Not tested on a server yet.
+**Status: v0.2, rough.** Needs Paper 1.21.8+ (Java 21).
 
-## What's in v0.1
+## Which menu a player gets
+
+| Player | Menu |
+|---|---|
+| Java, 1.21.6 or newer | Dialog screen (plain vanilla look for now) |
+| Java, older than 1.21.6 (via ViaVersion) | Chest menu with the same screens |
+| Bedrock (Geyser/Floodgate) | Dialog, shown by Geyser as a Bedrock form (`bedrock.mode`) |
+
+Set `menu-type: FLOATING` to use the floating display-entity menu instead.
+
+**Next:** a generated resource pack that gives the dialogs a custom look. Players without the pack keep the plain look.
+
+## Screens
 
 - Main panel with tabs: **Home, Quests, Leaderboard, Settings**
 - **Shop** (from the Home tile): categories, item cards, confirm pop-up
 - **Quests** with progress bars and a Claim button, based on Bukkit statistics (`quests.yml`)
 - **Leaderboard** with a top-3 podium (player heads) and ranked rows, from one statistic (`config.yml`)
 - **Settings**: panel style only (Dark, Glass, Vanilla), saved per player
-- Look-to-aim cursor, hover effect, left-click (or right-click) to press
-- Works like Wrapped while open: the player can't walk, only look around; the world behind the menu is dimmed; taking damage or sneaking closes it
-- Menus are only visible to the player who opened them
 - Money: Vault if installed, otherwise LumenUI's own coins
-- **Bedrock**: players joining through Geyser/Floodgate get the same screens as a normal chest menu
 
 ## Commands
 
@@ -23,8 +31,8 @@ Floating, clickable menus in the world, built from display entities. No resource
 |---|---|
 | `/lumenui` (`/menu`, `/lui`) | Open the main menu |
 | `/lumenui open <home\|shop\|quests\|leaderboard\|settings>` | Open one screen |
-| `/lumenui chest [screen]` | Open the chest version (what Bedrock players see) |
-| `/lumenui close` | Close the menu (sneaking also closes it) |
+| `/lumenui chest [screen]` | Open the chest version (what old clients see) |
+| `/lumenui close` | Close the floating menu |
 | `/lumenui reload` | Reload configs (`lumenui.admin`) |
 
 ## Build
@@ -33,9 +41,9 @@ Floating, clickable menus in the world, built from display entities. No resource
 ./gradlew build
 ```
 
-The jar is in `build/libs/`. Needs Java 21 and a Paper 1.21+ server.
+The jar is in `build/libs/`, or download it from the latest run in the Actions tab.
 
-## How it works
+## How the floating menu works (menu-type: FLOATING)
 
 1. The panel is placed about 3 blocks in front of the player, upright and facing them.
 2. Backgrounds are text displays with an empty text and a coloured background, scaled to size. Text and item icons are text and item displays on top, each layer slightly closer to the player.
@@ -44,7 +52,7 @@ The jar is in `build/libs/`. Needs Java 21 and a Paper 1.21+ server.
 
 Only the Bukkit/Paper API is used (no NMS or packets), so the same jar should keep working on newer server versions.
 
-## First test checklist
+## Floating menu tuning
 
 If something looks off in game, most of it can be tuned in `config.yml` under `advanced` without rebuilding:
 

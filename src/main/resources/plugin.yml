@@ -3,8 +3,8 @@ version: '${version}'
 main: de.marwinius.lumenui.LumenUI
 api-version: '1.21'
 author: Marwinius
-description: Floating in-world menus made from display entities. No resource pack needed.
-softdepend: [Vault, floodgate]
+description: In-game menus as real GUI screens (dialogs), with a floating and a chest fallback.
+softdepend: [Vault, floodgate, ViaVersion]
 
 commands:
   lumenui:

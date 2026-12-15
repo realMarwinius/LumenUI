@@ -11,8 +11,8 @@ repositories {
 }
 
 dependencies {
-    // Only Bukkit/Paper API is used (no NMS, no packets), so the jar keeps working on newer server versions.
-    compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+    // Only Paper API is used (no NMS, no packets). 1.21.8 is the first version with the full Dialog API.
+    compileOnly("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
 }
 
 tasks.withType<JavaCompile> {

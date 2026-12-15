@@ -12,6 +12,7 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -52,12 +53,18 @@ public final class HoloSession {
     private long lastClick = -100;
     private long ticks;
     private boolean closed;
+    private Vector lastPos;
 
     HoloSession(LumenUI plugin, Player player) {
         this.plugin = plugin;
         this.player = player;
         Settings s = plugin.settings();
-        this.frame = Frame.inFrontOf(player.getEyeLocation(), s.distance, s.drop, s.scale, s.layerGap);
+        Location eye = player.getEyeLocation();
+        // Pull the panel closer if a wall is in the way, and shrink it by the same amount so it looks the same size.
+        double d = Frame.freeDistance(eye, s.distance, 1.0);
+        double scale = s.scale * d / s.distance;
+        this.frame = Frame.inFrontOf(eye, d, s.drop * d / s.distance, scale, s.layerGap * d / s.distance);
+        this.lastPos = player.getLocation().toVector();
     }
 
     public Player player() {
@@ -115,11 +122,11 @@ public final class HoloSession {
         }
         Settings s = plugin.settings();
         Location loc = player.getLocation();
-        if (!loc.getWorld().equals(frame.world())
-                || loc.toVector().distance(frame.center()) > s.maxDistance + s.distance) {
+        if (!loc.getWorld().equals(frame.world())) {
             close();
             return;
         }
+        follow(loc.toVector());
 
         double[] hit = frame.hit(player.getEyeLocation());
         boolean inside = hit != null && hit[0] >= 0 && hit[0] <= Frame.WIDTH && hit[1] >= 0 && hit[1] <= Frame.HEIGHT;
@@ -134,6 +141,22 @@ public final class HoloSession {
             }
             hovered = target;
         }
+    }
+
+    /** The menu walks with the player: it keeps its direction, but moves by however far they moved. */
+    private void follow(Vector now) {
+        Vector delta = now.clone().subtract(lastPos);
+        if (delta.lengthSquared() < 1.0e-4) return;
+        if (delta.lengthSquared() > 25) { // more than 5 blocks in one tick: a teleport, not walking
+            close();
+            return;
+        }
+        lastPos = now;
+        frame.shift(delta);
+        for (Node n : nodes) {
+            if (n.entity().isValid()) n.entity().teleport(n.entity().getLocation().add(delta));
+        }
+        if (cursor != null && cursor.isValid()) cursor.teleport(cursor.getLocation().add(delta));
     }
 
     /** Called on swing / right-click. Presses the hovered button. */
@@ -240,6 +263,7 @@ public final class HoloSession {
         e.setVisibleByDefault(false);
         e.setBillboard(Display.Billboard.FIXED);
         e.setBrightness(new Display.Brightness(15, 15));
+        e.setTeleportDuration(2); // smooth movement when the menu follows the player
     }
 
     private <T extends Display> T show(T e) {

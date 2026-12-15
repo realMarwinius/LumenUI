@@ -1,5 +1,11 @@
-# LumenUI v0.1 config
+# LumenUI config
 
+# DIALOG: menus open as a real GUI screen (Minecraft 1.21.6+ dialogs), mouse to click.
+# FLOATING: menus float in the world, built from display entities, look to aim.
+# Players on clients older than 1.21.6 (joining through ViaVersion) always get a chest menu.
+menu-type: DIALOG
+
+# Only used when menu-type is FLOATING.
 panel:
   # Distance from the player's eyes to the menu, in blocks.
   distance: 3.0
@@ -31,9 +37,10 @@ leaderboard:
   refresh-minutes: 5
 
 bedrock:
-  # Bedrock players (Floodgate) get a normal chest menu with the same screens.
-  # Set to HOLO to try the floating menu on Bedrock through Geyser instead.
-  mode: CHEST
+  # DIALOG: Geyser shows the dialog as a native Bedrock form.
+  # CHEST: a normal chest menu with the same screens.
+  # FLOATING: try the floating menu on Bedrock.
+  mode: DIALOG
 
 # Tuning values for how display entities are measured. Only touch these if
 # backgrounds or text look shifted or the wrong size in game.

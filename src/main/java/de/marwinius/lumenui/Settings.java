@@ -27,7 +27,12 @@ public final class Settings {
     public final String leaderboardLabel;
     public final int leaderboardRefreshMinutes;
 
-    public final boolean bedrockHolo;
+    public enum MenuType { DIALOG, FLOATING }
+
+    public enum BedrockMode { DIALOG, CHEST, FLOATING }
+
+    public final MenuType menuType;
+    public final BedrockMode bedrockMode;
 
     public final double bgUnitX;
     public final double bgUnitY;
@@ -59,7 +64,14 @@ public final class Settings {
         leaderboardLabel = c.getString("leaderboard.label", "kills");
         leaderboardRefreshMinutes = Math.max(1, c.getInt("leaderboard.refresh-minutes", 5));
 
-        bedrockHolo = "HOLO".equalsIgnoreCase(c.getString("bedrock.mode", "CHEST"));
+        menuType = "FLOATING".equalsIgnoreCase(c.getString("menu-type", "DIALOG")) ? MenuType.FLOATING : MenuType.DIALOG;
+        BedrockMode bm;
+        try {
+            bm = BedrockMode.valueOf(c.getString("bedrock.mode", "DIALOG").toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            bm = BedrockMode.DIALOG;
+        }
+        bedrockMode = bm;
 
         bgUnitX = c.getDouble("advanced.bg-unit-x", 0.125);
         bgUnitY = c.getDouble("advanced.bg-unit-y", 0.25);

@@ -6,6 +6,7 @@ import de.marwinius.lumenui.data.PlayerData;
 import de.marwinius.lumenui.data.Quests;
 import de.marwinius.lumenui.data.Shop;
 import de.marwinius.lumenui.data.Wallet;
+import de.marwinius.lumenui.dialog.DialogScreens;
 import de.marwinius.lumenui.holo.HoloManager;
 import de.marwinius.lumenui.holo.HoloSession;
 import org.bukkit.command.PluginCommand;
@@ -25,6 +26,7 @@ public final class LumenUI extends JavaPlugin {
     private Leaderboard leaderboard;
     private HoloManager holo;
     private ChestScreens chest;
+    private DialogScreens dialogs;
     private BukkitTask leaderboardTask;
 
     @Override
@@ -36,6 +38,7 @@ public final class LumenUI extends JavaPlugin {
         data = new PlayerData(this);
         holo = new HoloManager(this);
         chest = new ChestScreens(this);
+        dialogs = new DialogScreens(this);
         load();
 
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
@@ -66,12 +69,32 @@ public final class LumenUI extends JavaPlugin {
         leaderboardTask = getServer().getScheduler().runTaskTimer(this, leaderboard::refresh, 20L, period);
     }
 
-    /** Opens a screen: floating for Java players, a chest menu for Bedrock players (unless bedrock.mode is HOLO). */
+    /**
+     * Opens a screen in the right kind of menu for this player:
+     * <ul>
+     *   <li>Bedrock: as set in bedrock.mode (dialog becomes a Bedrock form through Geyser)</li>
+     *   <li>Java client older than 1.21.6 (via ViaVersion): chest menu, because it can't show dialogs</li>
+     *   <li>everyone else: dialog screen, or the floating menu if menu-type is FLOATING</li>
+     * </ul>
+     */
     public void open(Player p, HoloSession.Screen screen) {
-        if (!settings.bedrockHolo && Bedrock.is(p)) {
+        holo.close(p);
+        if (Bedrock.is(p)) {
+            switch (settings.bedrockMode) {
+                case CHEST -> chest.open(p, screen);
+                case FLOATING -> holo.open(p, screen);
+                default -> dialogs.open(p, screen);
+            }
+            return;
+        }
+        if (!ClientVersion.supportsDialogs(p)) {
             chest.open(p, screen);
-        } else {
+            return;
+        }
+        if (settings.menuType == Settings.MenuType.FLOATING) {
             holo.open(p, screen);
+        } else {
+            dialogs.open(p, screen);
         }
     }
 

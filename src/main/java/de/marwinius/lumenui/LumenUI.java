@@ -27,6 +27,7 @@ public final class LumenUI extends JavaPlugin {
     private HoloManager holo;
     private ChestScreens chest;
     private DialogScreens dialogs;
+    private PackManager packs;
     private BukkitTask leaderboardTask;
 
     @Override
@@ -39,6 +40,7 @@ public final class LumenUI extends JavaPlugin {
         holo = new HoloManager(this);
         chest = new ChestScreens(this);
         dialogs = new DialogScreens(this);
+        packs = new PackManager(this);
         load();
 
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
@@ -60,6 +62,7 @@ public final class LumenUI extends JavaPlugin {
     public void load() {
         reloadConfig();
         settings = new Settings(getConfig());
+        packs.load();
         wallet = Wallet.create(data, settings.startingCoins, getLogger());
         shop = new Shop(new File(getDataFolder(), "shop.yml"), getLogger());
         quests = new Quests(new File(getDataFolder(), "quests.yml"), data, getLogger());
@@ -128,6 +131,10 @@ public final class LumenUI extends JavaPlugin {
 
     public HoloManager holo() {
         return holo;
+    }
+
+    public PackManager packs() {
+        return packs;
     }
 
     public ChestScreens chest() {

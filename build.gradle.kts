@@ -25,3 +25,17 @@ tasks.processResources {
         expand("version" to project.version)
     }
 }
+
+// The resource pack: src/main/pack zipped to build/pack/LumenUI-pack.zip.
+// Same input always gives the same bytes, so its SHA-1 only changes when the art changes.
+val packZip by tasks.registering(Zip::class) {
+    from("src/main/pack")
+    archiveFileName.set("LumenUI-pack.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("pack"))
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+}
+
+tasks.build {
+    dependsOn(packZip)
+}

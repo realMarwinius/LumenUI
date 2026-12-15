@@ -22,7 +22,9 @@ import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -122,6 +124,7 @@ public final class MenuListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         plugin.holo().close(e.getPlayer());
+        plugin.packs().setLoaded(e.getPlayer().getUniqueId(), false);
     }
 
     @EventHandler
@@ -139,6 +142,28 @@ public final class MenuListener implements Listener {
         if (e.getTo() == null) return;
         if (!e.getFrom().getWorld().equals(e.getTo().getWorld()) || e.getFrom().distanceSquared(e.getTo()) > 4) {
             plugin.holo().close(e.getPlayer());
+        }
+    }
+
+    // ---- resource pack
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent e) {
+        Player p = e.getPlayer();
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (p.isOnline()) plugin.packs().send(p);
+        }, 20L);
+    }
+
+    @EventHandler
+    public void onPackStatus(PlayerResourcePackStatusEvent e) {
+        if (!PackManager.PACK_ID.equals(e.getID())) return;
+        switch (e.getStatus()) {
+            case SUCCESSFULLY_LOADED -> plugin.packs().setLoaded(e.getPlayer().getUniqueId(), true);
+            case DECLINED, FAILED_DOWNLOAD, INVALID_URL, FAILED_RELOAD, DISCARDED ->
+                    plugin.packs().setLoaded(e.getPlayer().getUniqueId(), false);
+            default -> {
+            }
         }
     }
 

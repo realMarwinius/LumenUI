@@ -1,0 +1,40 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "lumenui:font/icons.png",
+      "ascent": 8,
+      "height": 9,
+      "chars": [
+        "\ue001\ue002\ue003\ue004\ue005\ue006\ue007\ue008\ue009"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "lumenui:font/banner.png",
+      "ascent": 12,
+      "height": 16,
+      "chars": [
+        "\ue100"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "lumenui:font/bar.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue110\ue111"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "lumenui:font/divider.png",
+      "ascent": 1,
+      "height": 2,
+      "chars": [
+        "\ue120"
+      ]
+    }
+  ]
+}

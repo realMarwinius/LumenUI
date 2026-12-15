@@ -37,7 +37,6 @@ public final class DialogScreens {
 
     private static final TextColor WHITE = TextColor.color(0xFFFFFF);
     private static final TextColor GRAY = TextColor.color(0xAAAAAA);
-    private static final TextColor GOLD = TextColor.color(0xF2B84B);
     private static final TextColor GREEN = TextColor.color(0x7EE08A);
     private static final TextColor RED = TextColor.color(0xFF8A7A);
 
@@ -60,26 +59,36 @@ public final class DialogScreens {
         }
     }
 
+    private Skin skin(Player p) {
+        return plugin.packs().hasPack(p)
+                ? Skin.pack(plugin.data().theme(p, plugin.settings().defaultTheme))
+                : Skin.plain();
+    }
+
     // ---------------------------------------------------------------- screens
 
     private void home(Player p) {
+        Skin s = skin(p);
         int ready = plugin.quests().readyCount(p);
         int rank = plugin.leaderboard().rankOf(p.getUniqueId());
         List<DialogBody> body = List.of(DialogBody.plainMessage(
                 text("Welcome back, ", GRAY).append(text(p.getName(), WHITE))
-                        .append(text("  ·  Balance ", GRAY)).append(text(balance(p), GOLD))));
+                        .append(text("  ·  Balance ", GRAY)).append(balance(p, s))));
 
         List<ActionButton> buttons = List.of(
-                button(text("Shop", WHITE), "Buy blocks, tools and more", 150, this::shop),
-                button(ready > 0 ? text("Quests (" + ready + ")", GREEN) : text("Quests", WHITE),
+                button(s.label(Skin.Glyph.SHOP, text("Shop", WHITE)), "Buy blocks, tools and more", 150, this::shop),
+                button(s.label(Skin.Glyph.QUESTS, ready > 0 ? text("Quests (" + ready + ")", GREEN) : text("Quests", WHITE)),
                         ready > 0 ? ready + " rewards ready" : "No rewards ready yet", 150, this::quests),
-                button(text("Leaderboard", WHITE), rank > 0 ? "You are #" + rank : "Not ranked yet", 150, this::leaderboard),
-                button(text("Settings", WHITE), "Panel style", 150, this::settings));
+                button(s.label(Skin.Glyph.LEADERBOARD, text("Leaderboard", WHITE)),
+                        rank > 0 ? "You are #" + rank : "Not ranked yet", 150, this::leaderboard),
+                button(s.label(Skin.Glyph.SETTINGS, text("Settings", WHITE)), "Panel style", 150, this::settings));
 
-        show(p, "Lumen", body, buttons, 2, button(text("Close", WHITE), null, 200, Player::closeDialog));
+        show(p, s, s.title(Skin.Glyph.HOME, "Lumen"), body, buttons, 2,
+                button(s.label(Skin.Glyph.CLOSE, text("Close", WHITE)), null, 200, Player::closeDialog));
     }
 
     private void quests(Player p) {
+        Skin s = skin(p);
         List<DialogBody> body = new ArrayList<>();
         List<ActionButton> buttons = new ArrayList<>();
         List<Quests.Quest> all = plugin.quests().all();
@@ -93,13 +102,13 @@ public final class DialogScreens {
             Component status = claimed ? text("Claimed", GRAY) : done ? text("Ready to claim", GREEN) : text(q.countText(progress), GRAY);
             Component desc = text(q.name(), WHITE).decoration(TextDecoration.BOLD, true)
                     .append(Component.newline())
-                    .append(text(bar(progress, q.goal()) + " ", done ? GREEN : GOLD)).append(status)
+                    .append(s.bar(progress, q.goal(), done)).append(text(" ", GRAY)).append(status)
                     .append(Component.newline())
                     .append(text("Reward: " + q.rewardText(), GRAY));
             body.add(itemRow(new ItemStack(icon), desc));
 
             if (done && !claimed) {
-                buttons.add(button(text("Claim: " + q.name(), GREEN), q.rewardText(), 200, pl -> {
+                buttons.add(button(s.label(Skin.Glyph.CHECK, text("Claim: " + q.name(), GREEN)), q.rewardText(), 200, pl -> {
                     if (plugin.quests().claim(pl, q, plugin.wallet())) {
                         pl.sendMessage(text("Quest complete: " + q.name() + " (" + q.rewardText() + ")", GREEN));
                         pl.playSound(pl.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
@@ -108,17 +117,18 @@ public final class DialogScreens {
                 }));
             }
         }
-        show(p, "Quests", body, buttons, 1, back(this::home));
+        show(p, s, s.title(Skin.Glyph.QUESTS, "Quests"), body, buttons, 1, back(s, this::home));
     }
 
     private void leaderboard(Player p) {
+        Skin s = skin(p);
         List<DialogBody> body = new ArrayList<>();
         List<Leaderboard.Entry> list = plugin.leaderboard().entries();
         String label = plugin.settings().leaderboardLabel;
         if (list.isEmpty()) {
             body.add(DialogBody.plainMessage(text("Nobody ranked yet.", GRAY)));
         } else {
-            TextColor[] podium = {GOLD, TextColor.color(0xC9D1D9), TextColor.color(0xD39A6A)};
+            TextColor[] podium = {s.accent(), TextColor.color(0xC9D1D9), TextColor.color(0xD39A6A)};
             for (int i = 0; i < Math.min(3, list.size()); i++) {
                 Leaderboard.Entry e = list.get(i);
                 body.add(itemRow(head(e), text("#" + (i + 1) + "  ", podium[i]).decoration(TextDecoration.BOLD, true)
@@ -130,74 +140,81 @@ public final class DialogScreens {
                 Leaderboard.Entry e = list.get(i);
                 boolean me = e.uuid().equals(p.getUniqueId());
                 if (i > 3) rest = rest.append(Component.newline());
-                rest = rest.append(text("#" + (i + 1) + "  ", GRAY)).append(text(e.name(), me ? GOLD : WHITE))
+                rest = rest.append(text("#" + (i + 1) + "  ", GRAY)).append(text(e.name(), me ? s.accent() : WHITE))
                         .append(text("  ·  " + e.value() + " " + label, GRAY));
             }
             if (list.size() > 3) body.add(DialogBody.plainMessage(rest, 250));
             int rank = plugin.leaderboard().rankOf(p.getUniqueId());
-            if (rank > 0) body.add(DialogBody.plainMessage(text("Your rank: #" + rank, GOLD)));
+            if (rank > 0) body.add(DialogBody.plainMessage(text("Your rank: #" + rank, s.accent())));
         }
-        show(p, "Leaderboard", body, List.of(), 1, back(this::home));
+        show(p, s, s.title(Skin.Glyph.LEADERBOARD, "Leaderboard"), body, List.of(), 1, back(s, this::home));
     }
 
     private void settings(Player p) {
+        Skin s = skin(p);
         Theme current = plugin.data().theme(p, plugin.settings().defaultTheme);
+        String note = plugin.packs().hasPack(p)
+                ? "Changes the colours of your menus. Saved for you."
+                : "Changes the colours of your menus once the LumenUI resource pack is on.";
         List<DialogBody> body = List.of(DialogBody.plainMessage(
                 text("Panel style", WHITE).decoration(TextDecoration.BOLD, true).append(Component.newline())
-                        .append(text("Changes the colours of your menus. Saved for you.", GRAY))));
+                        .append(text(note, GRAY))));
         List<ActionButton> buttons = new ArrayList<>();
         for (Theme t : Theme.values()) {
             boolean active = t == current;
-            buttons.add(button(active ? text("✔ " + t.displayName, GREEN) : text(t.displayName, WHITE),
+            buttons.add(button(active ? s.label(Skin.Glyph.CHECK, text(t.displayName, GREEN)) : text(t.displayName, WHITE),
                     active ? "Selected" : "Use " + t.displayName, 100, pl -> {
                         plugin.data().setTheme(pl, t);
                         settings(pl);
                     }));
         }
-        show(p, "Settings", body, buttons, 3, back(this::home));
+        show(p, s, s.title(Skin.Glyph.SETTINGS, "Settings"), body, buttons, 3, back(s, this::home));
     }
 
     private void shop(Player p) {
+        Skin s = skin(p);
         List<Shop.Category> cats = plugin.shop().categories();
-        List<DialogBody> body = List.of(DialogBody.plainMessage(text("Balance: ", GRAY).append(text(balance(p), GOLD))));
+        List<DialogBody> body = List.of(DialogBody.plainMessage(text("Balance: ", GRAY).append(balance(p, s))));
         List<ActionButton> buttons = new ArrayList<>();
         for (Shop.Category cat : cats) {
             buttons.add(button(text(cat.name(), WHITE), cat.items().size() + " items", 150, pl -> category(pl, cat)));
         }
         if (cats.isEmpty()) body = List.of(DialogBody.plainMessage(text("The shop is empty. Add items in shop.yml.", GRAY)));
-        show(p, "Shop", body, buttons, 2, back(this::home));
+        show(p, s, s.title(Skin.Glyph.SHOP, "Shop"), body, buttons, 2, back(s, this::home));
     }
 
     private void category(Player p, Shop.Category cat) {
+        Skin s = skin(p);
         String cur = plugin.settings().currency;
-        List<DialogBody> body = List.of(DialogBody.plainMessage(text("Balance: ", GRAY).append(text(balance(p), GOLD))));
+        List<DialogBody> body = List.of(DialogBody.plainMessage(text("Balance: ", GRAY).append(balance(p, s))));
         List<ActionButton> buttons = new ArrayList<>();
         for (Shop.Item item : cat.items()) {
             Component label = item.name().colorIfAbsent(WHITE).append(text(" x" + item.amount(), GRAY))
-                    .append(text("  " + Shop.money(item.price()) + " " + cur, GOLD));
+                    .append(text("  ", GRAY)).append(s.money(Shop.money(item.price()), cur));
             buttons.add(button(label, "Click to buy", 200, pl -> confirm(pl, cat, item)));
         }
-        show(p, "Shop · " + cat.name(), body, buttons, 2, back(this::shop));
+        show(p, s, s.title(Skin.Glyph.SHOP, "Shop · " + cat.name()), body, buttons, 2, back(s, this::shop));
     }
 
     private void confirm(Player p, Shop.Category cat, Shop.Item item) {
+        Skin s = skin(p);
         String cur = plugin.settings().currency;
         double bal = plugin.wallet().balance(p);
         boolean affordable = bal >= item.price();
         Component desc = item.name().colorIfAbsent(WHITE).decoration(TextDecoration.BOLD, true)
                 .append(text(" x" + item.amount(), GRAY)).append(Component.newline())
-                .append(text("Price: ", GRAY)).append(text(Shop.money(item.price()) + " " + cur, GOLD)).append(Component.newline())
+                .append(text("Price: ", GRAY)).append(s.money(Shop.money(item.price()), cur)).append(Component.newline())
                 .append(affordable
                         ? text("Balance after: " + Shop.money(bal - item.price()) + " " + cur, GRAY)
                         : text("You don't have enough money.", RED));
         List<DialogBody> body = List.of(itemRow(item.icon(), desc));
 
-        ActionButton cancel = button(text("Cancel", WHITE), null, 150, pl -> category(pl, cat));
+        ActionButton cancel = button(s.label(Skin.Glyph.BACK, text("Cancel", WHITE)), null, 150, pl -> category(pl, cat));
         if (!affordable) {
-            show(p, "Confirm purchase", body, List.of(), 1, cancel);
+            show(p, s, s.title(Skin.Glyph.SHOP, "Confirm purchase"), body, List.of(), 1, cancel);
             return;
         }
-        ActionButton buy = button(text("Buy", GREEN), null, 150, pl -> {
+        ActionButton buy = button(s.label(Skin.Glyph.CHECK, text("Buy", GREEN)), null, 150, pl -> {
             if (plugin.shop().buy(pl, item, plugin.wallet()) == Shop.Result.OK) {
                 pl.sendMessage(text("Bought ", GREEN).append(item.name())
                         .append(text(" x" + item.amount() + " for " + Shop.money(item.price()) + " " + cur, GREEN)));
@@ -208,23 +225,31 @@ public final class DialogScreens {
             category(pl, cat);
         });
         Dialog d = Dialog.create(b -> b.empty()
-                .base(base("Confirm purchase", body))
+                .base(base(s.title(Skin.Glyph.SHOP, "Confirm purchase"), withHeader(s, body)))
                 .type(DialogType.confirmation(buy, cancel)));
         p.showDialog(d);
     }
 
     // ---------------------------------------------------------------- building blocks
 
-    private void show(Player p, String title, List<DialogBody> body, List<ActionButton> buttons, int columns, ActionButton exit) {
+    private void show(Player p, Skin s, Component title, List<DialogBody> body, List<ActionButton> buttons,
+                      int columns, ActionButton exit) {
         DialogType type = buttons.isEmpty()
                 ? DialogType.notice(exit)
                 : DialogType.multiAction(buttons, exit, columns);
-        Dialog d = Dialog.create(b -> b.empty().base(base(title, body)).type(type));
+        List<DialogBody> full = withHeader(s, body);
+        Dialog d = Dialog.create(b -> b.empty().base(base(title, full)).type(type));
         p.showDialog(d);
     }
 
-    private DialogBase base(String title, List<DialogBody> body) {
-        return DialogBase.builder(text(title, WHITE))
+    private static List<DialogBody> withHeader(Skin s, List<DialogBody> body) {
+        List<DialogBody> full = new ArrayList<>(s.header());
+        full.addAll(body);
+        return full;
+    }
+
+    private DialogBase base(Component title, List<DialogBody> body) {
+        return DialogBase.builder(title)
                 .canCloseWithEscape(true)
                 .pause(false)
                 // Keep the current screen up after a click: every button opens the next screen itself,
@@ -234,8 +259,8 @@ public final class DialogScreens {
                 .build();
     }
 
-    private ActionButton back(Consumer<Player> target) {
-        return button(text("Back", WHITE), null, 150, target);
+    private ActionButton back(Skin s, Consumer<Player> target) {
+        return button(s.label(Skin.Glyph.BACK, text("Back", WHITE)), null, 150, target);
     }
 
     private ActionButton button(Component label, String tooltip, int width, Consumer<Player> onClick) {
@@ -267,13 +292,8 @@ public final class DialogScreens {
         return head;
     }
 
-    private String balance(Player p) {
-        return Shop.money(plugin.wallet().balance(p)) + " " + plugin.settings().currency;
-    }
-
-    private static String bar(long progress, long goal) {
-        int filled = (int) Math.round(Math.min(1.0, progress / (double) goal) * 12);
-        return "■".repeat(filled) + "□".repeat(12 - filled);
+    private Component balance(Player p, Skin s) {
+        return s.money(Shop.money(plugin.wallet().balance(p)), plugin.settings().currency);
     }
 
     private static Component text(String s, TextColor c) {

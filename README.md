@@ -14,7 +14,15 @@ In-game menus that open as a real GUI screen (Minecraft dialogs), with a mouse c
 
 Set `menu-type: FLOATING` to use the floating display-entity menu instead.
 
-**Next:** a generated resource pack that gives the dialogs a custom look. Players without the pack keep the plain look.
+## Resource pack
+
+The plugin offers players the LumenUI pack when they join. With it, menus get icons, a LUMEN banner, coloured bars and styled buttons, in the colours of their panel style. Without it (declined, failed, Bedrock) they keep the plain look.
+
+- The pack is built from `src/main/pack` and uploaded by GitHub Actions on every push to `main`:
+  `https://github.com/realMarwinius/LumenUI/releases/download/pack/LumenUI-pack.zip`
+- **The repo must be public**, otherwise players (and the plugin) can't download it.
+- Change the art with `python3 tools/pack_art.py` (needs Pillow).
+- The pack restyles every button in the game (pause menu too) while players are on the server.
 
 ## Screens
 

@@ -5,6 +5,16 @@
 # Players on clients older than 1.21.6 (joining through ViaVersion) always get a chest menu.
 menu-type: DIALOG
 
+# The LumenUI resource pack gives the menus icons, a banner and styled buttons.
+# Players who decline it (or Bedrock players) keep the plain look. Note: the pack restyles
+# all buttons in the game (pause menu too) while players are on your server.
+resource-pack:
+  enabled: true
+  # Built and uploaded by GitHub Actions on every push. The GitHub repo must be public.
+  url: "https://github.com/realMarwinius/LumenUI/releases/download/pack/LumenUI-pack.zip"
+  required: false
+  prompt: "<gray>LumenUI menus look better with this small pack."
+
 # Only used when menu-type is FLOATING.
 panel:
   # Distance from the player's eyes to the menu, in blocks.

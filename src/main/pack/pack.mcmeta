@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": "LumenUI menus",
+    "pack_format": 63,
+    "supported_formats": [
+      63,
+      140
+    ],
+    "min_format": 63,
+    "max_format": 140
+  }
+}

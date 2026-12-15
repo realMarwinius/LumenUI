@@ -2,7 +2,11 @@ package de.marwinius.lumenui;
 
 import de.marwinius.lumenui.chest.ChestMenuAccess;
 import de.marwinius.lumenui.holo.HoloSession;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -79,6 +83,33 @@ public final class MenuListener implements Listener {
         if (s == null) return;
         e.setCancelled(true);
         if (e.getHand() == EquipmentSlot.HAND) s.click();
+    }
+
+    // ---- like Wrapped: while a menu is open the player stands still and can only look around
+
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onMove(PlayerMoveEvent e) {
+        if (session(e.getPlayer()) == null) return;
+        Location from = e.getFrom();
+        Location to = e.getTo();
+        if (from.getX() != to.getX() || from.getZ() != to.getZ()) {
+            Location fixed = from.clone();
+            fixed.setY(to.getY()); // still allow falling, so nobody hangs in the air
+            fixed.setYaw(to.getYaw());
+            fixed.setPitch(to.getPitch());
+            e.setTo(fixed);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onDrop(PlayerDropItemEvent e) {
+        if (session(e.getPlayer()) != null) e.setCancelled(true);
+    }
+
+    /** Getting hurt closes the menu, so nobody is stuck in it during a fight. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onHurt(EntityDamageEvent e) {
+        if (e.getEntity() instanceof Player p && session(p) != null) plugin.holo().close(p);
     }
 
     // ---- closing

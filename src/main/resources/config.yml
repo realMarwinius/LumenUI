@@ -5,10 +5,13 @@ panel:
   distance: 3.0
   # Size of one layout pixel in blocks. The panel is 760 x 540 layout pixels (3.04 x 2.16 blocks at 0.004).
   scale: 0.004
-  # How far below eye level the panel centre sits, in blocks.
-  drop: 0.15
-  # The menu closes if the player moves further than this from where it was opened.
+  # How far below eye level the panel centre sits, in blocks. 0 = exactly where you look.
+  drop: 0.0
+  # Safety net: the menu closes if the player somehow ends up further than this away.
+  # Normally they can't walk while a menu is open (like Wrapped), only look around.
   max-distance: 4.0
+  # How much the world behind the menu is darkened, 0-255. 0 turns it off.
+  backdrop-dim: 140
   # Default panel style for new players: DARK, GLASS or VANILLA
   default-style: DARK
 

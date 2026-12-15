@@ -15,6 +15,7 @@ public final class Settings {
     public final double drop;
     public final double maxDistance;
     public final Theme defaultTheme;
+    public final int backdropAlpha;
 
     public final Sound clickSound;
     public final Sound hoverSound;
@@ -37,9 +38,10 @@ public final class Settings {
     public Settings(FileConfiguration c) {
         distance = c.getDouble("panel.distance", 3.0);
         scale = c.getDouble("panel.scale", 0.004);
-        drop = c.getDouble("panel.drop", 0.15);
+        drop = c.getDouble("panel.drop", 0.0);
         maxDistance = c.getDouble("panel.max-distance", 4.0);
         defaultTheme = Theme.parse(c.getString("panel.default-style"), Theme.DARK);
+        backdropAlpha = Math.max(0, Math.min(255, c.getInt("panel.backdrop-dim", 140)));
 
         clickSound = sound(c.getString("sounds.click"), Sound.UI_BUTTON_CLICK);
         hoverSound = sound(c.getString("sounds.hover"), Sound.BLOCK_NOTE_BLOCK_HAT);

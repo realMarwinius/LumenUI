@@ -12,6 +12,7 @@ Floating, clickable menus in the world, built from display entities. No resource
 - **Leaderboard** with a top-3 podium (player heads) and ranked rows, from one statistic (`config.yml`)
 - **Settings**: panel style only (Dark, Glass, Vanilla), saved per player
 - Look-to-aim cursor, hover effect, left-click (or right-click) to press
+- Works like Wrapped while open: the player can't walk, only look around; the world behind the menu is dimmed; taking damage or sneaking closes it
 - Menus are only visible to the player who opened them
 - Money: Vault if installed, otherwise LumenUI's own coins
 - **Bedrock**: players joining through Geyser/Floodgate get the same screens as a normal chest menu

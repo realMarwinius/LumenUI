@@ -37,6 +37,9 @@ final class Screens {
         Theme t = plugin.data().theme(s.player(), plugin.settings().defaultTheme);
         Canvas c = new Canvas(plugin.settings().textUnit);
 
+        // Dim the world behind the panel so it reads as an opened menu, not a sign in the world.
+        int dim = plugin.settings().backdropAlpha;
+        if (dim > 0) c.rect(-1620, -1230, 4000, 3000, Color.fromARGB(dim, 0, 0, 0), -2);
         c.rect(0, 0, Frame.WIDTH, Frame.HEIGHT, t.panel, 0);
         c.rect(0, 66, Frame.WIDTH, 2, line(t), 1);
         c.rect(0, 500, Frame.WIDTH, 2, line(t), 1);

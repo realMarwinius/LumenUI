@@ -32,9 +32,6 @@ public final class PackManager {
     /** Fixed ID: a new version replaces the old one on the client instead of stacking. */
     public static final UUID PACK_ID = UUID.nameUUIDFromBytes("lumenui-resource-pack".getBytes(StandardCharsets.UTF_8));
 
-    /** The pack of the PackManager plugin, which contains ours. */
-    public static final UUID MERGED_PACK_ID = UUID.nameUUIDFromBytes("packmanager:merged".getBytes(StandardCharsets.UTF_8));
-
     private final LumenUI plugin;
     private final Set<UUID> loaded = ConcurrentHashMap.newKeySet();
     private volatile String url;
@@ -48,11 +45,6 @@ public final class PackManager {
     void load() {
         url = null;
         sha1 = null;
-        // PackManager takes the pack out of this jar and sends it merged with the packs of the other plugins.
-        if (Bukkit.getPluginManager().getPlugin("PackManager") != null) {
-            plugin.getLogger().info("Resource pack: sent by PackManager.");
-            return;
-        }
         ConfigurationSection c = section();
         if (!c.getBoolean("enabled", true)) return;
         String packUrl = c.getString("url", "").trim();

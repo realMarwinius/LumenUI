@@ -8,7 +8,6 @@ menu-type: DIALOG
 # The LumenUI resource pack gives the menus icons, a banner and styled buttons.
 # Players who decline it (or Bedrock players) keep the plain look. Note: the pack restyles
 # all buttons in the game (pause menu too) while players are on your server.
-# With the PackManager plugin installed this section isn't used: PackManager sends the pack.
 resource-pack:
   enabled: true
   # Built and uploaded by GitHub Actions on every push. The GitHub repo must be public.

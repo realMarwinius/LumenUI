@@ -157,7 +157,7 @@ public final class MenuListener implements Listener {
 
     @EventHandler
     public void onPackStatus(PlayerResourcePackStatusEvent e) {
-        if (!PackManager.PACK_ID.equals(e.getID()) && !PackManager.MERGED_PACK_ID.equals(e.getID())) return;
+        if (!PackManager.PACK_ID.equals(e.getID())) return;
         switch (e.getStatus()) {
             case SUCCESSFULLY_LOADED -> plugin.packs().setLoaded(e.getPlayer().getUniqueId(), true);
             case DECLINED, FAILED_DOWNLOAD, INVALID_URL, FAILED_RELOAD, DISCARDED ->

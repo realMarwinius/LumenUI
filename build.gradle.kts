@@ -21,8 +21,6 @@ tasks.withType<JavaCompile> {
 }
 
 tasks.processResources {
-    // The resource pack goes into the jar, where the PackManager plugin finds it.
-    from("src/main/pack") { into("pack") }
     filesMatching("plugin.yml") {
         expand("version" to project.version)
     }
